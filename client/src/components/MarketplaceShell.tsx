@@ -11,7 +11,7 @@ import SpinToWinPromotion from "./SpinToWinPromotion";
 import NewsletterSubscribe from "./NewsletterSubscribe";
 
 export const WHATSAPP_SUPPORT_URL =
-  "https://wa.me/2340000000000?text=Hello%20Alpha%20Market%2C%20I%20need%20help%20with%20my%20order.";
+  "https://wa.me/2349022143401?text=Hello%20Alpha%20Market%2C%20I%20need%20help%20with%20my%20order.";
 
 const mobileNavigation = [
   { href: "/", label: "Home", icon: Home },

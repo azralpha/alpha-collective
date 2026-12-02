@@ -1,4 +1,4 @@
-import MarketplaceShell from "@/components/MarketplaceShell";
+import MarketplaceShell, { WHATSAPP_SUPPORT_URL } from "@/components/MarketplaceShell";
 import "./CheckoutDelivery.css";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { startLogin } from "@/const";
@@ -122,7 +122,7 @@ export default function Checkout() {
           <div className="summary-row"><span>Saved order total</span><strong>{formatNaira(confirmation.total)}</strong></div>
           <div className="summary-row"><span>Calculated delivery</span><strong>{formatNaira(confirmation.deliveryFee)}</strong></div>
           {confirmation.discount > 0 ? <div className="summary-row"><span>Referral discount included</span><strong>−{formatNaira(confirmation.discount)}</strong></div> : null}
-          <div className="confirmation-actions"><Link href="/shop" className="button button-primary">Keep shopping <ArrowRight size={17} /></Link><a href="https://wa.me/2340000000000" target="_blank" rel="noreferrer" className="button button-secondary"><MessageCircle size={17} /> WhatsApp support</a></div>
+          <div className="confirmation-actions"><Link href="/shop" className="button button-primary">Keep shopping <ArrowRight size={17} /></Link><a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noreferrer" className="button button-secondary"><MessageCircle size={17} /> WhatsApp support</a></div>
         </section></div>
       </MarketplaceShell>
     );
