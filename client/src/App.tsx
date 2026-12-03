@@ -21,6 +21,8 @@ import AdminNewsletter from "@/pages/AdminNewsletter";
 import Profile from "@/pages/Profile";
 import Task2Earn from "@/pages/Task2Earn";
 import Login from "@/pages/Login";
+import GiftCards from "@/pages/GiftCards";
+import GiftCardRedeem from "@/pages/GiftCardRedeem";
 import CookieConsent from "@/components/CookieConsent";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -39,6 +41,8 @@ function Router() {
       <Route path="/sell" component={Sell} />
       <Route path="/vendor/dashboard" component={VendorDashboard} />
       <Route path="/wallet" component={Wallet} />
+      <Route path="/gift-cards" component={GiftCards} />
+      <Route path="/gift-cards/redeem" component={GiftCardRedeem} />
       <Route path="/profile" component={Profile} />
       <Route path="/rewards" component={Rewards} />
       <Route path="/task-2-earn" component={Task2Earn} />

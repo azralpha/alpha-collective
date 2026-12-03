@@ -76,6 +76,7 @@ export default function MarketplaceShell({ children }: { children: React.ReactNo
         <nav aria-label="Shop categories" className="header-category-nav">
           {MARKETPLACE_CATEGORIES.map(category => <Link key={category} href={`/shop?category=${getMarketplaceCategoryMetadata(category).slug}`} className="header-category-chip">{category}</Link>)}
           <Link href="/rewards" className="header-category-chip header-reward-chip"><Gift size={17} /> Rewards</Link>
+          <Link href="/gift-cards" className="header-category-chip"><Gift size={17} /> Gift Cards</Link>
         </nav>
       </header>
       <SpinClaimBanner />
@@ -93,6 +94,7 @@ export default function MarketplaceShell({ children }: { children: React.ReactNo
         </div>
         <div className="footer-links">
           <Link href="/shop">Shop collections</Link>
+          <Link href="/gift-cards">Gift Cards</Link>
           <Link href="/sell">Sell on Alpha Market</Link>
           <Link href="/terms-of-use">Terms of Use</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>
