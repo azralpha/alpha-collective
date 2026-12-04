@@ -4,6 +4,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { startLogin } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { HERO_CAROUSEL_SLIDES, nextHeroSlide } from "@/lib/heroCarousel";
+import { selectFlashFinds } from "@/lib/flashFinds";
 import { getMarketplaceCategoryMetadata, MARKETPLACE_CATEGORIES, MARKETPLACE_PRODUCTS, type MarketplaceCategory } from "@shared/marketplace";
 import { ArrowRight, CheckCircle2, Flame, MessageCircle, PackageCheck, ShieldCheck, Tag, Truck } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -30,6 +31,8 @@ export default function Home() {
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   const [reduceHeroMotion, setReduceHeroMotion] = useState(false);
   const referralStatus = trpc.marketplace.myReferralStatus.useQuery(undefined, { enabled: isAuthenticated });
+  const publishedProducts = trpc.marketplace.publicProducts.useQuery(undefined, { staleTime: 20_000, refetchOnWindowFocus: true });
+  const flashFinds = selectFlashFinds(publishedProducts.data);
   const createReferralShare = trpc.marketplace.createReferralShare.useMutation({
     onSuccess: async data => {
       setShareCode(data.shareCode);
@@ -120,8 +123,11 @@ export default function Home() {
           <Link href="/shop" className="text-link">See all finds <ArrowRight size={16} /></Link>
         </div>
         <div className="product-grid">
-          {MARKETPLACE_PRODUCTS.map(product => <ProductCard key={product.id} product={product} />)}
+          {flashFinds.map(product => <ProductCard key={product.id} product={product} />)}
         </div>
+        {publishedProducts.isLoading ? <p className="loading-line" role="status">Loading published Flash Finds…</p> : null}
+        {publishedProducts.isError ? <div className="empty-panel" role="status"><h3>Flash Finds are temporarily unavailable.</h3><p>Please try again shortly.</p></div> : null}
+        {!publishedProducts.isLoading && !publishedProducts.isError && !flashFinds.length ? <div className="empty-panel"><h3>No published Flash Finds right now.</h3><p>Check back soon for active products from Alpha Market sellers.</p></div> : null}
         <div className="trust-row">
           <div className="trust-item"><Truck className="trust-icon" size={22} /><div><strong>Pay on Delivery</strong><p>KYC-verified buyers can choose delivery payment at checkout. Their order is saved before the hand-off.</p></div></div>
           <div className="trust-item"><MessageCircle className="trust-icon" size={22} /><div><strong>WhatsApp support</strong><p><a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noreferrer">Ask a real question</a> when you need help with an order or seller.</p></div></div>
