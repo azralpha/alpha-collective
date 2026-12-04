@@ -332,3 +332,10 @@ img { display: block; max-width: 100%; }
 .official-draft-checkbox input { width: 16px; height: 16px; flex: 0 0 auto; margin: 0; accent-color: var(--leaf); }
 .draft-publish-toolbar > span { color: var(--muted); font-size: 11px; font-weight: 700; }
 @media (max-width: 720px) { .draft-publish-toolbar { align-items: flex-start; flex-direction: column; }.draft-publish-toolbar .button { width: 100%; justify-content: center; } }
+
+
+/* Shared loading feedback: retain each page's status text and pair it with a brand-colored animated spinner. */
+.loading-line { display: flex; align-items: center; gap: 10px; min-height: 22px; }
+.loading-line::before { content: ""; display: inline-block; flex: 0 0 18px; width: 18px; height: 18px; border: 2px solid rgba(0, 108, 62, .2); border-top-color: var(--tomato); border-right-color: var(--clay); border-radius: 50%; animation: alpha-loading-spin .75s linear infinite; }
+@keyframes alpha-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-line::before { animation: none; } }

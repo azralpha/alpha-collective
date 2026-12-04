@@ -8,9 +8,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+    <style>
+      .boot-loader { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 12px; background: #fffdf5; color: #006c3e; font: 600 14px/1.4 Arial, sans-serif; }
+      .boot-spinner { width: 22px; height: 22px; border: 3px solid rgba(0,108,62,.18); border-top-color: #f2342e; border-right-color: #ff7b14; border-radius: 50%; animation: alpha-boot-spin .75s linear infinite; }
+      @keyframes alpha-boot-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .boot-spinner { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot-loader" role="status" aria-live="polite"><span class="boot-spinner" aria-hidden="true"></span><span>Loading Alpha Market…</span></div></div>
     <script type="module" src="/src/main.tsx"></script>
     <script defer src="%VITE_ANALYTICS_ENDPOINT%/umami" data-website-id="%VITE_ANALYTICS_WEBSITE_ID%"></script>
   </body>
