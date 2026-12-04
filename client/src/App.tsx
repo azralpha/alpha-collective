@@ -23,6 +23,7 @@ import Task2Earn from "@/pages/Task2Earn";
 import Login from "@/pages/Login";
 import GiftCards from "@/pages/GiftCards";
 import GiftCardRedeem from "@/pages/GiftCardRedeem";
+import SiteLoadingScreen from "@/components/SiteLoadingScreen";
 import CookieConsent from "@/components/CookieConsent";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -68,6 +69,7 @@ function App() {
         <TooltipProvider>
           <CartProvider>
             <Toaster />
+            <SiteLoadingScreen />
             <CookieConsent />
             <Router />
           </CartProvider>
