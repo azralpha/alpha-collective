@@ -26,6 +26,7 @@ beforeEach(() => {
   vi.stubEnv("JWT_SECRET", "test-signing-secret-that-is-more-than-32-characters");
   vi.stubEnv("RESEND_API_KEY", "resend-test-key");
   vi.stubEnv("RESEND_FROM_EMAIL", "Alpha Market <giftcards@example.test>");
+  vi.stubEnv("RESEND_GIFT_CARD_FROM_EMAIL", "Alpha Market Team <team@alphamarket.name.ng>");
   mocks.initializeFlutterwavePayment.mockImplementation(async (input: { reference: string }) => ({ authorizationUrl: "https://checkout.flutterwave.test/pay", reference: input.reference }));
   mocks.verifyFlutterwaveTransaction.mockResolvedValue({ id: "fw-tx-901", reference: "ALPHA-GC-100-ABCD1234", status: "successful", amountNaira: 10_000, currency: "NGN" });
 });
@@ -153,7 +154,8 @@ describe("Flutterwave gift-card issuance", () => {
     const code = generateGiftCardCode(purchaseFixture.reference);
     expect(inserted.table).toBe(giftCards);
     expect(inserted.values).toEqual(expect.objectContaining({ codeHash: hashGiftCardCode(code), currentBalance: 10_000, initialBalance: 10_000 }));
-    const emailPayload = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as { to: string[]; text: string };
+    const emailPayload = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as { from: string; to: string[]; text: string };
+    expect(emailPayload.from).toBe("Alpha Market Team <team@alphamarket.name.ng>");
     expect(emailPayload.to).toEqual(["recipient@example.test"]);
     expect(emailPayload.text).toContain(`Code: ${code}`);
     expect(updates).toContainEqual({ table: giftCardPurchases, values: expect.objectContaining({ status: "PAID", providerTransactionId: "fw-tx-901", giftCardId: 55 }) });

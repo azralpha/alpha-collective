@@ -158,11 +158,15 @@ export function previewNewsletterHtml(htmlBody: string) {
   return htmlBody.replaceAll(UNSUBSCRIBE_TOKEN_MARKER, "#unsubscribe-preview");
 }
 
+export function newsletterSenderAddress() {
+  return process.env.RESEND_NEWSLETTER_FROM_EMAIL?.trim() || process.env.RESEND_FROM_EMAIL?.trim();
+}
+
 function sendConfiguration() {
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.RESEND_FROM_EMAIL?.trim();
+  const from = newsletterSenderAddress();
   if (process.env.RESEND_NEWSLETTER_ENABLED !== "true") throw new Error("Newsletter delivery is disabled. Set RESEND_NEWSLETTER_ENABLED=true only when you are ready to send a reviewed campaign.");
-  if (!apiKey || !from) throw new Error("Newsletter delivery requires RESEND_API_KEY and a verified RESEND_FROM_EMAIL sender.");
+  if (!apiKey || !from) throw new Error("Newsletter delivery requires RESEND_API_KEY and a verified RESEND_NEWSLETTER_FROM_EMAIL sender.");
   return { apiKey, from };
 }
 

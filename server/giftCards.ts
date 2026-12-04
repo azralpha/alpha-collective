@@ -43,13 +43,13 @@ export function generateGiftCardCode(reference: string, secret = process.env.JWT
 }
 
 export function isGiftCardEmailDeliveryConfigured() {
-  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.RESEND_FROM_EMAIL?.trim());
+  return Boolean(process.env.RESEND_API_KEY?.trim() && (process.env.RESEND_GIFT_CARD_FROM_EMAIL?.trim() || process.env.RESEND_FROM_EMAIL?.trim()));
 }
 
 function requireGiftCardEmailConfig() {
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.RESEND_FROM_EMAIL?.trim();
-  if (!apiKey || !from) throw new Error("Gift-card email delivery is temporarily unavailable. No payment has been started; please try again later.");
+  const from = process.env.RESEND_GIFT_CARD_FROM_EMAIL?.trim() || process.env.RESEND_FROM_EMAIL?.trim();
+  if (!apiKey || !from) throw new Error("Gift-card email delivery requires RESEND_API_KEY and a verified RESEND_GIFT_CARD_FROM_EMAIL sender. No payment has been started; please try again later.");
   return { apiKey, from };
 }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createNewsletterUnsubscribeToken, parseGeminiNewsletterDraft, sendStagedNewsletterCampaign, verifyNewsletterUnsubscribeToken } from "./newsletter";
+import { createNewsletterUnsubscribeToken, newsletterSenderAddress, parseGeminiNewsletterDraft, sendStagedNewsletterCampaign, verifyNewsletterUnsubscribeToken } from "./newsletter";
 
 const products = [{ id: "official-7", title: "New arrival", price: 12_000, description: "A practical product for everyday use.", imageUrl: "https://alphashop-3pdenj2y.manus.space/image.webp", productUrl: "https://alphashop-3pdenj2y.manus.space/product/official-7" }];
 const safeHtml = `<main><h1>Fresh Drops and Hot Deals on Alpha Market</h1><img src="${products[0].imageUrl}" alt="New arrival" style="max-width:100%;height:auto;border-radius:12px" /><a href="${products[0].productUrl}">View Product</a><a href="{{ALPHA_UNSUBSCRIBE_URL}}">Unsubscribe</a></main>`;
@@ -26,5 +26,13 @@ describe("newsletter generation safeguards", () => {
 
   it("does not begin a provider delivery without the exact broadcast confirmation phrase", async () => {
     await expect(sendStagedNewsletterCampaign({ campaignId: 4, userId: 7, confirmation: "send" })).rejects.toThrow("Type SEND NEWSLETTER");
+  });
+
+  it("prefers the dedicated newsletter sender and falls back to the legacy shared sender", () => {
+    vi.stubEnv("RESEND_FROM_EMAIL", "Alpha Market <legacy@example.test>");
+    vi.stubEnv("RESEND_NEWSLETTER_FROM_EMAIL", "Alpha Market Support <support@alphamarket.name.ng>");
+    expect(newsletterSenderAddress()).toBe("Alpha Market Support <support@alphamarket.name.ng>");
+    vi.stubEnv("RESEND_NEWSLETTER_FROM_EMAIL", "");
+    expect(newsletterSenderAddress()).toBe("Alpha Market <legacy@example.test>");
   });
 });
