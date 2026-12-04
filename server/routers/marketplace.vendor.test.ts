@@ -191,6 +191,23 @@ describe("marketplace vendor image workflow", () => {
     }), undefined);
   });
 
+  it("blocks signed-in buyers without verified KYC from saving Pay on Delivery orders", async () => {
+    mocks.getKycProfileForUser.mockResolvedValue({ status: "identity_pending" });
+    mocks.listApprovedVendorProducts.mockResolvedValue([]);
+    mocks.createOrder.mockClear();
+
+    await expect(caller().submitOrder({
+      buyerName: "Ada Okafor",
+      buyerPhone: "08000000000",
+      deliveryAddress: { country: "Nigeria", state: "Lagos", lga: "Ikeja", streetDetails: "12 Oyan Road, Olomoba Compound" },
+      packageWeightKg: 2,
+      deliveryTier: "standard",
+      items: [{ productId: "soft-structure-tote", quantity: 1 }],
+    })).rejects.toMatchObject({ code: "PRECONDITION_FAILED", message: "Complete KYC Verification before confirming a Pay on Delivery order." });
+
+    expect(mocks.createOrder).not.toHaveBeenCalled();
+  });
+
   it("allows administrators to review and publish a vendor draft", async () => {
     mocks.listAdminReviewProducts.mockResolvedValue([{ id: 91, productStatus: "draft" }]);
     await expect(adminCaller().admin.reviewProducts()).resolves.toEqual([{ id: 91, productStatus: "draft" }]);

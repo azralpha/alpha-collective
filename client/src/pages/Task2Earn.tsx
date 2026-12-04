@@ -1,11 +1,11 @@
 import MarketplaceShell from "@/components/MarketplaceShell";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { startLogin } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { formatNaira } from "@shared/marketplace";
-import { Clock3, Copy, Gift, Gamepad2, Loader2, Search, Share2, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Clock3, Copy, Gift, Gamepad2, Loader2, Search, Share2, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Link } from "wouter";
 
 const tabs = [
   { id: "games", label: "App & Game Milestones", icon: Gamepad2, provider: "Torox / PubScale" },
@@ -25,13 +25,14 @@ function HoldCountdown({ holdUntil }: { holdUntil: Date | string | null }) {
 
 export default function Task2Earn() {
   const { isAuthenticated, loading, user } = useAuth();
-  const dashboard = trpc.taskRewards.dashboard.useQuery(undefined, { enabled: isAuthenticated });
+  const isAdmin = user?.role === "admin";
+  const dashboard = trpc.taskRewards.dashboard.useQuery(undefined, { enabled: isAuthenticated && isAdmin });
   const referral = trpc.marketplace.createReferralShare.useMutation({ onSuccess: result => { const link = `${window.location.origin}/?ref=${result.shareCode}`; void navigator.clipboard?.writeText(link); toast.success("Referral link copied to your clipboard."); }, onError: error => toast.error(error.message) });
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number]["id"]>("games");
   const active = tabs.find(tab => tab.id === activeTab) ?? tabs[0];
   const taskActivity = useMemo(() => dashboard.data?.tasks.slice(0, 4) ?? [], [dashboard.data]);
   if (loading) return <MarketplaceShell><main className="page-shell"><p className="loading-line">Loading Task 2 Earn…</p></main></MarketplaceShell>;
-  if (!isAuthenticated) return <MarketplaceShell><main className="page-shell"><section className="sign-in-card"><ShieldCheck size={34} /><span className="eyebrow">Task 2 Earn</span><h1>Turn time into store credit.</h1><p>Sign in to access verified tasks, referral rewards, and your protected earnings history.</p><button className="button button-primary" onClick={() => startLogin()}>Sign in to continue</button></section></main></MarketplaceShell>;
+  if (!isAdmin) return <MarketplaceShell><main className="page-shell task-earn-page"><section className="task-coming-soon" aria-labelledby="task-coming-soon-title"><span className="task-coming-soon-icon"><Sparkles size={27} /></span><span className="eyebrow">Alpha Market · Earn</span><h1 id="task-coming-soon-title">Coming soon.</h1><p>We’re preparing new ways to earn Alpha Market shopping credit. The Earn hub will open when its activities and reward verification are ready.</p><Link href="/rewards" className="button button-primary">Explore Alpha Rewards <ArrowRight size={16} /></Link></section></main></MarketplaceShell>;
   const data = dashboard.data;
   return <MarketplaceShell><main className="page-shell task-earn-page">
     <section className="task-earn-hero"><div><span className="eyebrow eyebrow-dark">Alpha Market · Task 2 Earn</span><h1>Earn your next checkout.</h1><p>Complete useful tasks, answer research surveys, or invite trusted friends. Rewards become Alpha store credit after provider verification.</p></div><Gift size={42} /></section>
