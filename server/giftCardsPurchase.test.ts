@@ -14,7 +14,16 @@ vi.mock("./flutterwave", () => ({
 }));
 
 import { giftCardPurchases, giftCards } from "../drizzle/schema";
-import { generateGiftCardCode, hashGiftCardCode, initiateGiftCardPurchase, issueGiftCardFromFlutterwave } from "./giftCards";
+import { generateGiftCardCode, GIFT_CARD_AMOUNTS, hashGiftCardCode, initiateGiftCardPurchase, isValidGiftCardAmount, issueGiftCardFromFlutterwave } from "./giftCards";
+
+const purchaseInput = (amount: number) => ({
+  userId: 42,
+  amount,
+  purchaserEmail: "buyer@example.test",
+  recipientEmail: "recipient@example.test",
+  purchaserIp: "198.51.100.88",
+  returnUrlBase: "https://alphamarket.name.ng",
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -95,32 +104,33 @@ function installIssuanceDatabase(purchase: ReturnType<typeof makePurchase>) {
   return { database, tx, insertedCards, updates };
 }
 
+describe("gift-card amount validation", () => {
+  it("accepts the six selectable amounts and whole-Naira custom values from ₦1,000 to ₦50,000", () => {
+    expect(GIFT_CARD_AMOUNTS).toEqual([1_000, 2_000, 5_000, 10_000, 20_000, 50_000]);
+    for (const amount of GIFT_CARD_AMOUNTS) expect(isValidGiftCardAmount(amount)).toBe(true);
+    expect(isValidGiftCardAmount(1_001)).toBe(true);
+    expect(isValidGiftCardAmount(17_500)).toBe(true);
+    expect(isValidGiftCardAmount(1_000)).toBe(true);
+    expect(isValidGiftCardAmount(50_000)).toBe(true);
+  });
+
+  it.each([999, 50_001, 1_000.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1])("rejects invalid amount %s", amount => {
+    expect(isValidGiftCardAmount(amount)).toBe(false);
+  });
+});
+
 describe("gift-card purchase initialization", () => {
   it("refuses to start payment when gift-card email delivery is not configured", async () => {
     vi.stubEnv("RESEND_API_KEY", "");
     const { database } = installPurchaseDatabase();
-    await expect(initiateGiftCardPurchase({
-      userId: 42,
-      amount: 10_000,
-      purchaserEmail: "buyer@example.test",
-      recipientEmail: "recipient@example.test",
-      purchaserIp: "198.51.100.88",
-      returnUrlBase: "https://alphamarket.name.ng",
-    })).rejects.toThrow("No payment has been started");
+    await expect(initiateGiftCardPurchase(purchaseInput(10_000))).rejects.toThrow("No payment has been started");
     expect(database.select).not.toHaveBeenCalled();
     expect(mocks.initializeFlutterwavePayment).not.toHaveBeenCalled();
   });
 
   it("requires KYC and creates a Flutterwave checkout returning to the owned purchase-status route", async () => {
     const { database, insertedPurchaseValues } = installPurchaseDatabase();
-    const result = await initiateGiftCardPurchase({
-      userId: 42,
-      amount: 10_000,
-      purchaserEmail: " Buyer@Example.Test ",
-      recipientEmail: " Recipient@Example.Test ",
-      purchaserIp: "198.51.100.88",
-      returnUrlBase: "https://alphamarket.name.ng/",
-    });
+    const result = await initiateGiftCardPurchase({ ...purchaseInput(10_000), purchaserEmail: " Buyer@Example.Test ", recipientEmail: " Recipient@Example.Test ", returnUrlBase: "https://alphamarket.name.ng/" });
 
     expect(database.select).toHaveBeenCalledTimes(2);
     expect(insertedPurchaseValues[0]).toEqual(expect.objectContaining({
@@ -130,33 +140,55 @@ describe("gift-card purchase initialization", () => {
       amount: 10_000,
     }));
     expect(result.authorizationUrl).toBe("https://checkout.flutterwave.test/pay");
-    const providerInput = mocks.initializeFlutterwavePayment.mock.calls[0]?.[0] as { redirectUrl: string; reference: string; email: string };
+    const providerInput = mocks.initializeFlutterwavePayment.mock.calls[0]?.[0] as { redirectUrl: string; reference: string; email: string; amountNaira: number };
     const returnUrl = new URL(providerInput.redirectUrl);
     expect(returnUrl.origin).toBe("https://alphamarket.name.ng");
     expect(returnUrl.pathname).toBe("/gift-cards");
     expect(returnUrl.searchParams.get("giftCardRef")).toBe(result.reference);
     expect(providerInput.email).toBe("buyer@example.test");
   });
+
+  it("passes a custom amount unchanged into the stored purchase and Flutterwave request", async () => {
+    const amount = 17_500;
+    const { insertedPurchaseValues } = installPurchaseDatabase();
+    await initiateGiftCardPurchase(purchaseInput(amount));
+
+    expect(insertedPurchaseValues[0]).toEqual(expect.objectContaining({ amount }));
+    expect(mocks.initializeFlutterwavePayment).toHaveBeenCalledWith(expect.objectContaining({ amountNaira: amount }));
+  });
+
+  it("rejects invalid amounts before touching the database or payment provider", async () => {
+    await expect(initiateGiftCardPurchase(purchaseInput(999))).rejects.toThrow("whole Naira amount");
+    await expect(initiateGiftCardPurchase(purchaseInput(50_001))).rejects.toThrow("whole Naira amount");
+    await expect(initiateGiftCardPurchase(purchaseInput(1_000.5))).rejects.toThrow("whole Naira amount");
+    expect(mocks.getDb).not.toHaveBeenCalled();
+    expect(mocks.initializeFlutterwavePayment).not.toHaveBeenCalled();
+  });
 });
 
 describe("Flutterwave gift-card issuance", () => {
-  it("independently verifies payment, issues one hashed card, emails the deterministic code, and marks paid", async () => {
-    const { database, insertedCards, updates } = installIssuanceDatabase(makePurchase());
+  it("independently verifies payment, issues a hashed card, emails the chosen custom value, and marks paid", async () => {
+    const amount = 17_500;
+    const purchase = makePurchase({ amount });
+    mocks.verifyFlutterwaveTransaction.mockResolvedValue({ id: "fw-tx-901", reference: purchase.reference, status: "successful", amountNaira: amount, currency: "NGN" });
+    const { database, insertedCards, updates } = installIssuanceDatabase(purchase);
     const fetchMock = vi.fn().mockResolvedValue(new Response("{\"id\":\"email-1\"}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(issueGiftCardFromFlutterwave({ transactionId: "fw-tx-901" })).resolves.toEqual({ reference: purchaseFixture.reference, amount: 10_000 });
+    await expect(issueGiftCardFromFlutterwave({ transactionId: "fw-tx-901" })).resolves.toEqual({ reference: purchase.reference, amount });
 
     expect(mocks.verifyFlutterwaveTransaction).toHaveBeenCalledWith("fw-tx-901");
     expect(database.transaction).toHaveBeenCalledTimes(1);
     expect(insertedCards).toHaveLength(1);
     const inserted = insertedCards[0] as { table: unknown; values: { codeHash: string; currentBalance: number; initialBalance: number } };
-    const code = generateGiftCardCode(purchaseFixture.reference);
+    const code = generateGiftCardCode(purchase.reference);
     expect(inserted.table).toBe(giftCards);
-    expect(inserted.values).toEqual(expect.objectContaining({ codeHash: hashGiftCardCode(code), currentBalance: 10_000, initialBalance: 10_000 }));
-    const emailPayload = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as { from: string; to: string[]; text: string };
+    expect(inserted.values).toEqual(expect.objectContaining({ codeHash: hashGiftCardCode(code), currentBalance: amount, initialBalance: amount }));
+    const emailPayload = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as { from: string; to: string[]; subject: string; text: string };
     expect(emailPayload.from).toBe("Alpha Market Team <team@alphamarket.name.ng>");
     expect(emailPayload.to).toEqual(["recipient@example.test"]);
+    expect(emailPayload.subject).toContain("17,500");
+    expect(emailPayload.text).toContain(`Value: ₦17,500`);
     expect(emailPayload.text).toContain(`Code: ${code}`);
     expect(updates).toContainEqual({ table: giftCardPurchases, values: expect.objectContaining({ status: "PAID", providerTransactionId: "fw-tx-901", giftCardId: 55 }) });
   });

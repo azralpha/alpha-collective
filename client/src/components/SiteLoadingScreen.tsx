@@ -3,6 +3,7 @@ import { useIsFetching } from "@tanstack/react-query";
 
 const MINIMUM_BOOT_DURATION_MS = 450;
 const COMPLETE_HOLD_DURATION_MS = 320;
+const MAX_LOADING_OVERLAY_MS = 8_000;
 
 export default function SiteLoadingScreen() {
   const initialFetchCount = useIsFetching({
@@ -30,7 +31,14 @@ export default function SiteLoadingScreen() {
     const timer = window.setInterval(() => {
       setProgress(current => Math.min(95, current + Math.max(1, Math.ceil((95 - current) * 0.055))));
     }, 70);
-    return () => window.clearInterval(timer);
+    const safetyTimer = window.setTimeout(() => {
+      setProgress(100);
+      setVisible(false);
+    }, MAX_LOADING_OVERLAY_MS);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(safetyTimer);
+    };
   }, [isLoading]);
 
   if (!visible) return null;

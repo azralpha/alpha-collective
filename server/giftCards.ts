@@ -8,8 +8,12 @@ import { FixedWindowRateLimiter } from "./performanceControls";
 import { GIFT_CARD_TURNSTILE_ACTION } from "@shared/const";
 import { isTurnstileConfigured, verifyTurnstileTokenForIp } from "./turnstile";
 
-export const GIFT_CARD_AMOUNTS = [1_000, 10_000, 50_000] as const;
+export const GIFT_CARD_AMOUNTS = [1_000, 2_000, 5_000, 10_000, 20_000, 50_000] as const;
+export const MIN_GIFT_CARD_AMOUNT = 1_000;
 export const MAX_GIFT_CARD_AMOUNT = 50_000;
+export function isValidGiftCardAmount(amount: number) {
+  return Number.isSafeInteger(amount) && amount >= MIN_GIFT_CARD_AMOUNT && amount <= MAX_GIFT_CARD_AMOUNT;
+}
 const failedRedemptionLimiter = new FixedWindowRateLimiter();
 const failedRedemptionCounts = new Map<string, { count: number; expiresAt: number }>();
 const GIFT_CARD_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -78,9 +82,7 @@ export async function initiateGiftCardPurchase(input: {
   purchaserIp: string;
   returnUrlBase: string;
 }) {
-  if (!GIFT_CARD_AMOUNTS.includes(input.amount as typeof GIFT_CARD_AMOUNTS[number]) || input.amount > MAX_GIFT_CARD_AMOUNT) {
-    throw new Error("Choose ₦1,000, ₦10,000, or ₦50,000. The maximum single purchase is ₦50,000.");
-  }
+  if (!isValidGiftCardAmount(input.amount)) throw new Error("Enter a whole Naira amount from ₦1,000 to ₦50,000.");
   // Do not take a payment we cannot deliver to the intended recipient.
   requireGiftCardEmailConfig();
   const db = await requireDb();

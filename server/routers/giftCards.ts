@@ -3,11 +3,13 @@ import { TRPCError } from "@trpc/server";
 import { ENV } from "../_core/env";
 import { protectedProcedure, router } from "../_core/trpc";
 import { extractClientIp } from "../referralFraud";
-import { GIFT_CARD_AMOUNTS, getGiftCardPurchaseStatus, initiateGiftCardPurchase, redeemGiftCard } from "../giftCards";
+import { getGiftCardPurchaseStatus, initiateGiftCardPurchase, isValidGiftCardAmount, redeemGiftCard } from "../giftCards";
+
+export const giftCardPurchaseAmountSchema = z.number().refine(isValidGiftCardAmount, "Enter a whole Naira amount from ₦1,000 to ₦50,000.");
 
 export const giftCardsRouter = router({
   initiatePurchase: protectedProcedure.input(z.object({
-    amount: z.number().int().refine(value => GIFT_CARD_AMOUNTS.includes(value as typeof GIFT_CARD_AMOUNTS[number]), "Choose a supported gift-card amount."),
+    amount: giftCardPurchaseAmountSchema,
     recipientEmail: z.string().trim().email().max(320),
   })).mutation(async ({ ctx, input }) => {
     if (!ctx.user.email) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Your account does not have a verified email address." });
