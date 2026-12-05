@@ -1,6 +1,7 @@
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getMarketplaceCategoryMetadata, MARKETPLACE_CATEGORIES } from "@shared/marketplace";
+import { ALPHA_SUPPORT_EMAIL, ALPHA_SUPPORT_EMAIL_HREF } from "@shared/supportContact";
 import { Gift, Grid2X2, Home, Mail, Search, ShieldCheck, ShoppingCart, Sparkles, Store, UserRound, WalletCards, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
@@ -99,6 +100,10 @@ export default function MarketplaceShell({ children }: { children: React.ReactNo
           <Link href="/terms-of-use">Terms of Use</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>
           <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noreferrer">WhatsApp support</a>
+          <a className="footer-support-email" href={ALPHA_SUPPORT_EMAIL_HREF} aria-label={`Email Alpha Market Support at ${ALPHA_SUPPORT_EMAIL}`}>
+            <Mail size={15} aria-hidden="true" />
+            <span>{ALPHA_SUPPORT_EMAIL}</span>
+          </a>
         </div>
         <NewsletterSubscribe />
         <p className="footer-note">© {new Date().getFullYear()} Alpha Collective Corporation. Alpha Market is the public marketplace brand. Pay on Delivery is available to KYC-verified buyers.</p>

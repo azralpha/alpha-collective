@@ -45,4 +45,13 @@ describe("Alpha AI Support", () => {
     await answerAlphaAiSupport({ messages: [{ role: "user", content: "Can you recommend a product?" }] });
     expect(mocks.searchPublishedSupportProducts).toHaveBeenCalledWith("Can you recommend a product?", 4);
   });
+
+  it("instructs the assistant to admit uncertainty and refer unanswered questions to official support", async () => {
+    await answerAlphaAiSupport({ messages: [{ role: "user", content: "Can you confirm an unlisted delivery policy?" }] });
+    const body = JSON.parse(String((fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body));
+    const systemPrompt = body.systemInstruction.parts[0].text as string;
+    expect(systemPrompt).toContain("cannot be answered reliably");
+    expect(systemPrompt).toContain("do not guess");
+    expect(systemPrompt).toContain("support@alphamarket.name.ng");
+  });
 });

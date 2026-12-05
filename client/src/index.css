@@ -365,3 +365,19 @@ img { display: block; max-width: 100%; }
 .gift-card-custom-input > span { color: var(--leaf); font-weight: 800; }
 .gift-card-custom-input input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); }
 @media (max-width: 390px) { .gift-card-amount-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* Customer support contact links */
+.footer-support-email { display: inline-flex; width: fit-content; max-width: 100%; align-items: center; gap: 8px; color: #f8f1e5; overflow-wrap: anywhere; }
+.footer-support-email svg { flex: 0 0 auto; color: #ffca54; }
+.footer-support-email:hover { color: var(--yellow); text-decoration: underline; text-underline-offset: 3px; }
+.footer-support-email:focus-visible { outline: 2px solid #ffca54; outline-offset: 4px; border-radius: 3px; }
+.alpha-ai-support-contact { display: flex; align-items: center; gap: 10px; margin: 10px 12px 0; padding: 10px 11px; border: 1px solid #d7e8dc; border-radius: 14px; background: linear-gradient(120deg, #f0faf3, #fff9e8); color: #173b2b; text-decoration: none; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+.alpha-ai-support-contact:hover { border-color: #99c9a8; box-shadow: 0 5px 16px rgba(0, 108, 62, .1); transform: translateY(-1px); }
+.alpha-ai-support-contact:focus-visible { outline: 3px solid #ffbd35; outline-offset: 2px; }
+.alpha-ai-support-contact-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #fff; color: #087348; box-shadow: 0 2px 7px rgba(17, 74, 45, .08); }
+.alpha-ai-support-contact-copy { min-width: 0; flex: 1; }
+.alpha-ai-support-panel .alpha-ai-support-contact-copy strong { color: #173b2b; font-size: 12px; }
+.alpha-ai-support-panel .alpha-ai-support-contact-copy small { margin-top: 2px; color: #53695c; font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
+.alpha-ai-support-contact-arrow { flex: 0 0 auto; color: #287a50; }
+@media (prefers-reduced-motion: reduce) { .alpha-ai-support-contact { transition: none; } .alpha-ai-support-contact:hover { transform: none; } }
